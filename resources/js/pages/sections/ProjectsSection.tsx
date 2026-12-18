@@ -16,6 +16,22 @@ const FIELDS = [
     { key: 'sort_order', label: 'Порядок (меньше — выше)', type: 'text' as const },
 ]
 
+type Filter = 'all' | 'sites' | 'concepts' | 'bots'
+
+const FILTERS: { key: Filter; label: string }[] = [
+    { key: 'all', label: 'Все' },
+    { key: 'sites', label: 'Сайты' },
+    { key: 'concepts', label: 'Концепты' },
+    { key: 'bots', label: 'Боты' },
+]
+
+const matchesFilter = (p: ProjectItem, f: Filter) => {
+    if (f === 'concepts') return p.is_concept
+    if (f === 'bots') return p.is_bot
+    if (f === 'sites') return !p.is_concept && !p.is_bot
+    return true
+}
+
 export default function ProjectsSection({ limit }: { limit?: number }) {
     const ref = useRef(null)
     const isInView = useInView(ref, { once: true, amount: 0.3 })
@@ -28,12 +44,14 @@ export default function ProjectsSection({ limit }: { limit?: number }) {
     const [toDelete, setToDelete] = useState<ProjectItem | null>(null)
     const [deleting, setDeleting] = useState(false)
     const [detail, setDetail] = useState<ProjectItem | null>(null)
+    const [filter, setFilter] = useState<Filter>('all')
 
     useEffect(() => {
         apiGetProjects().then(r => setItems(r.data)).catch(() => {})
     }, [])
 
-    const displayed = limit ? items.slice(0, limit) : items
+    const filtered = limit ? items : items.filter(p => matchesFilter(p, filter))
+    const displayed = limit ? items.slice(0, limit) : filtered
 
     const openCreate = () => {
         setEditing(null)
@@ -62,6 +80,7 @@ export default function ProjectsSection({ limit }: { limit?: number }) {
                 sort_order: Number(form.sort_order),
                 is_featured: editing?.is_featured ?? false,
                 is_concept: editing?.is_concept ?? false,
+                is_bot: editing?.is_bot ?? false,
             }
             if (editing) {
                 const r = await apiUpdateProject(editing.id, payload)
@@ -113,9 +132,25 @@ export default function ProjectsSection({ limit }: { limit?: number }) {
                     )}
                 </motion.div>
 
+                {!limit && (
+                    <div className="flex flex-wrap gap-2 mb-8" role="group" aria-label="Фильтр работ">
+                        {FILTERS.map(f => (
+                            <button
+                                key={f.key}
+                                type="button"
+                                onClick={() => setFilter(f.key)}
+                                aria-pressed={filter === f.key}
+                                className={`px-4 py-2 rounded-full text-sm font-medium border transition-colors ${filter === f.key ? 'bg-sky-500 border-sky-500 text-white' : 'border-sky-500/30 text-sky-400 hover:bg-sky-500/10'}`}
+                            >
+                                {f.label}
+                            </button>
+                        ))}
+                    </div>
+                )}
+
                 {displayed.length === 0 ? (
                     <motion.p initial={{ opacity: 0 }} animate={isInView ? { opacity: 1 } : {}} className="text-muted-foreground text-center py-16">
-                        Работы скоро появятся
+                        {items.length === 0 ? 'Работы скоро появятся' : 'В этом разделе пока нет работ'}
                     </motion.p>
                 ) : (
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -143,6 +178,10 @@ export default function ProjectsSection({ limit }: { limit?: number }) {
 
                                         {item.is_concept && (
                                             <span className="absolute bottom-2 left-2 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-amber-400 text-black">Концепт</span>
+                                        )}
+
+                                        {item.is_bot && (
+                                            <span className="absolute bottom-2 left-2 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-sky-400 text-black">Бот</span>
                                         )}
 
                                         {isAuth && !item.is_active && (

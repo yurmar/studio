@@ -36,6 +36,7 @@ class ProjectController extends Controller
             'url' => 'nullable|string|max:255',
             'is_featured' => 'nullable|boolean',
             'is_concept' => 'sometimes|boolean',
+            'is_bot' => 'sometimes|boolean',
             'is_active' => 'sometimes|boolean',
             'sort_order' => 'nullable|integer',
         ]);
@@ -53,6 +54,7 @@ class ProjectController extends Controller
             'url' => 'nullable|string|max:255',
             'is_featured' => 'nullable|boolean',
             'is_concept' => 'sometimes|boolean',
+            'is_bot' => 'sometimes|boolean',
             'is_active' => 'sometimes|boolean',
             'sort_order' => 'nullable|integer',
         ]);

@@ -10,6 +10,7 @@ export interface ProjectItem {
     is_active: boolean
     is_featured: boolean
     is_concept: boolean
+    is_bot: boolean
     sort_order: number
 }
 
