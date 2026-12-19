@@ -30,3 +30,6 @@ dist-ssr
 # Символическая ссылка создаётся командой artisan storage:link на каждой машине (путь абсолютный)
 /public/storage
 .phpunit.result.cache
+
+# Expo web-export assets (fonts, icons) live under a folder named node_modules
+!/public/concepts/mobile/assets/node_modules/
