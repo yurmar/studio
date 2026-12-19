@@ -148,19 +148,27 @@ export default function ProjectsSection({ limit }: { limit?: number }) {
                     </div>
                 )}
 
+                <AnimatePresence mode="wait" initial={false}>
+                <motion.div
+                    key={limit ? 'limit' : filter}
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.2 }}
+                    className="min-h-[28rem]"
+                >
                 {displayed.length === 0 ? (
                     <motion.p initial={{ opacity: 0 }} animate={isInView ? { opacity: 1 } : {}} className="text-muted-foreground text-center py-16">
                         {items.length === 0 ? 'Работы скоро появятся' : 'В этом разделе пока нет работ'}
                     </motion.p>
                 ) : (
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                        <AnimatePresence>
+                        <>
                             {displayed.map((item, i) => (
                                 <motion.div
                                     key={item.id}
                                     initial={{ opacity: 0, y: 40 }}
                                     animate={isInView ? { opacity: 1, y: 0 } : {}}
-                                    exit={{ opacity: 0, scale: 0.95 }}
                                     transition={{ delay: i * 0.1, duration: 0.5 }}
                                     whileHover={{ y: -6, transition: { duration: 0.25 } }}
                                     className={`relative group card-block rounded-2xl overflow-hidden ${item.is_active ? '' : 'opacity-60'}`}
@@ -228,9 +236,11 @@ export default function ProjectsSection({ limit }: { limit?: number }) {
                                     </div>
                                 </motion.div>
                             ))}
-                        </AnimatePresence>
+                        </>
                     </div>
                 )}
+                </motion.div>
+                </AnimatePresence>
             </div>
 
             <AnimatePresence>
