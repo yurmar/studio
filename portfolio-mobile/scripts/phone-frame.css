@@ -1,0 +1,20 @@
+/* На широком экране приложение показывается в рамке телефона, на телефоне — на весь экран */
+@media (min-width: 640px) {
+  html { background: radial-gradient(circle at 50% 30%, #1b2a4a 0%, #0b1020 70%) fixed; }
+  body { overflow: hidden; }
+  #root {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    width: 390px;
+    height: min(844px, calc(100vh - 40px));
+    height: min(844px, calc(100dvh - 40px));
+    transform: translate(-50%, -50%);
+    border-radius: 48px;
+    border: 10px solid #05070d;
+    box-shadow: 0 0 0 2px #2c3345, 0 30px 80px rgba(0, 0, 0, .55);
+    overflow: hidden;
+    background: #000;
+    isolation: isolate;
+  }
+}

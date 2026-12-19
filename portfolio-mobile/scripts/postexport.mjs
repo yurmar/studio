@@ -1,9 +1,18 @@
 // Для публикации в подпапке сайта: каждому маршруту — свой index.html,
 // чтобы прямые ссылки (/habits/today) открывались без серверного fallback.
-import { copyFileSync, mkdirSync } from 'node:fs';
+import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 
 const dir = resolve(process.argv[2] ?? 'dist-site');
+// Рамка телефона для десктопа: css кладём рядом и подключаем в главный index.html.
+copyFileSync(new URL('./phone-frame.css', import.meta.url), join(dir, 'phone-frame.css'));
+const indexPath = join(dir, 'index.html');
+const base = process.env.EXPO_BASE_URL ?? '/concepts/mobile';
+let html = readFileSync(indexPath, 'utf8');
+if (!html.includes('phone-frame.css')) {
+  html = html.replace('</head>', `<link rel="stylesheet" href="${base}/phone-frame.css"/></head>`);
+  writeFileSync(indexPath, html);
+}
 const routes = [
   'habits', 'habits/welcome', 'habits/today', 'habits/detail', 'habits/add',
   'barber/services', 'barber/masters', 'barber/time', 'barber/confirm',
